@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أذكاري برو | النسخة الذهبية</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="أذكاري برو">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="apple-touch-startup-image" href="splash.png">
+    
+    <!-- Cordova Meta Tags -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: https://ssl.gstatic.com 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.aladhan.com;">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Lateef:wght@400;700&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="glass-theme">
+    <!-- شاشة البدء -->
+    <div id="splash-screen" class="splash-screen active">
+        <div class="splash-content">
+            <div class="osmani-logo">
+                <span class="osmani-text">أذكاري</span>
+                <span class="osmani-subtitle">برو</span>
+            </div>
+            <div class="splash-loading">
+                <div class="loading-spinner"></div>
+                <p>جاري التحميل...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- خلفية متحركة متطورة -->
+    <div class="animated-bg">
+        <div class="gradient-circle circle-1"></div>
+        <div class="gradient-circle circle-2"></div>
+        <div class="gradient-circle circle-3"></div>
+    </div>
+
+    <div id="app-container">
+        <!-- الشريط العلوي -->
+        <header class="glass-header">
+            <div class="header-left">
+                <div class="logo">
+                    <i class="fas fa-mosque"></i>
+                    <span>أذكاري برو</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="theme-toggle" onclick="App.toggleTheme()">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </div>
+                <button class="city-selector" onclick="App.showCitySelector()">
+                    <i class="fas fa-city"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- الصفحة الرئيسية -->
+            <section id="home" class="page active">
+                <div class="hero-section">
+                    <div class="date-display glass-card">
+                        <div class="hijri-date">
+                            <i class="fas fa-calendar-star"></i>
+                            <div>
+                                <h3 id="hijri-date">-- ربيع الأول 1445</h3>
+                                <p id="greg-date">-- مارس 2024</p>
+                            </div>
+                        </div>
+                        <div class="location">
+                            <i class="fas fa-location-dot"></i>
+                            <span id="current-city-display">الجزائر العاصمة</span>
+                        </div>
+                    </div>
+
+                    <!-- بطاقة الصلاة الرئيسية -->
+                    <div class="prayer-hero glass-card elevated">
+                        <div class="prayer-header">
+                            <h2><i class="fas fa-clock"></i> الصلاة القادمة</h2>
+                            <div class="prayer-badge" id="next-prayer-badge">الفجر</div>
+                        </div>
+                        
+                        <div class="prayer-timer">
+                            <div class="countdown-display">
+                                <div class="time-unit">
+                                    <span class="number" id="hours">00</span>
+                                    <span class="label">ساعات</span>
+                                </div>
+                                <div class="colon">:</div>
+                                <div class="time-unit">
+                                    <span class="number" id="minutes">00</span>
+                                    <span class="label">دقائق</span>
+                                </div>
+                                <div class="colon">:</div>
+                                <div class="time-unit">
+                                    <span class="number" id="seconds">00</span>
+                                    <span class="label">ثواني</span>
+                                </div>
+                            </div>
+                            
+                            <div class="prayer-info">
+                                <div class="prayer-time">
+                                    <i class="fas fa-sun"></i>
+                                    <span id="next-prayer-time">04:30 ص</span>
+                                </div>
+                                <div class="remaining">
+                                    <i class="fas fa-hourglass-half"></i>
+                                    <span id="time-remaining">متبقي حتى الأذان</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- تقدم الصلاة -->
+                        <div class="prayer-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="prayer-progress-fill"></div>
+                            </div>
+                            <div class="progress-label">
+                                <span>تقدم اليوم</span>
+                                <span id="prayer-progress-text">2/5 صلوات</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- بطاقات سريعة -->
+                    <div class="quick-cards">
+                        <div class="quick-card glass-card" onclick="App.switchPage('azkar')">
+                            <div class="quick-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <h3>الأذكار</h3>
+                            <p>ذكر الصباح والمساء</p>
+                            <div class="quick-badge">جديد</div>
+                        </div>
+
+                        <div class="quick-card glass-card" onclick="App.switchPage('tasbih')">
+                            <div class="quick-icon">
+                                <i class="fas fa-praying-hands"></i>
+                            </div>
+                            <h3>التسبيح</h3>
+                            <p>33 تسبيحة</p>
+                            <div class="quick-badge" id="daily-count">0</div>
+                        </div>
+
+                        <div class="quick-card glass-card" onclick="App.switchPage('qibla')">
+                            <div class="quick-icon">
+                                <i class="fas fa-compass"></i>
+                            </div>
+                            <h3>القبلة</h3>
+                            <p>اتجاه الكعبة</p>
+                            <div class="quick-badge"><i class="fas fa-location-crosshairs"></i></div>
+                        </div>
+
+                        <div class="quick-card glass-card" onclick="App.switchPage('prayer')">
+                            <div class="quick-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3>صلواتي</h3>
+                            <p>مواقيت الصلاة</p>
+                            <div class="quick-badge">5</div>
+                        </div>
+                    </div>
+
+                    <!-- تحدي اليوم -->
+                    <div class="daily-challenge glass-card">
+                        <div class="challenge-header">
+                            <i class="fas fa-trophy"></i>
+                            <h3>تحدي اليوم</h3>
+                        </div>
+                        <p>أكمل 100 تسبيحة لتربح جائزة اليوم</p>
+                        <div class="challenge-progress">
+                            <div class="progress-container">
+                                <div class="progress-bar-challenge">
+                                    <div class="progress-fill-challenge" id="challenge-progress"></div>
+                                </div>
+                                <span class="progress-text" id="challenge-text">0%</span>
+                            </div>
+                            <button class="btn-challenge" onclick="App.startChallenge()">
+                                ابدأ التحدي
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة الأذكار الرئيسية -->
+            <section id="azkar" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-book-open"></i> أذكار المسلم</h1>
+                    <p>ذكر الله يطمئن القلوب ويزيد الإيمان</p>
+                </div>
+
+                <!-- شريط البحث -->
+                <div class="search-bar glass-card">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="azkar-search" placeholder="ابحث في الأذكار..." 
+                           oninput="AzkarSystem.searchAzkar(this.value)">
+                </div>
+
+                <!-- فئات الأذكار -->
+                <div class="azkar-categories">
+                    <div class="category-card glass-card" onclick="AzkarSystem.showCategoryDetail('اذكار الصباح ☀️')">
+                        <div class="category-icon morning">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>أذكار الصباح</h3>
+                            <p>أذكار ما بعد صلاة الفجر</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/33</span>
+                                <span class="time"><i class="fas fa-clock"></i> حتى الظهر</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card glass-card" onclick="AzkarSystem.showCategoryDetail('اذكار المساء 🌙')">
+                        <div class="category-icon evening">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>أذكار المساء</h3>
+                            <p>أذكار ما بعد صلاة العصر</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/30</span>
+                                <span class="time"><i class="fas fa-clock"></i> حتى الفجر</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card glass-card" onclick="AzkarSystem.showCategoryDetail('اذكار النوم 😴')">
+                        <div class="category-icon sleep">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>أذكار النوم</h3>
+                            <p>أذكار للنوم الآمن</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/12</span>
+                                <span class="time"><i class="fas fa-moon"></i> قبل النوم</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card glass-card" onclick="AzkarSystem.showCategoryDetail('اذكار بعد الصلاة 📿')">
+                        <div class="category-icon prayer">
+                            <i class="fas fa-person-praying"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>بعد الصلاة</h3>
+                            <p>أذكار ما بعد الصلوات</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/15</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card glass-card" onclick="App.switchPage('tasbih')">
+                        <div class="category-icon tasbih">
+                            <i class="fas fa-praying-hands"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>المسبحة</h3>
+                            <p>تسبيح يومي منظم</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/8</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card glass-card" onclick="AzkarSystem.showCategoryDetail('اذكار المسجد 🕋')">
+                        <div class="category-icon mosque">
+                            <i class="fas fa-mosque"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>المسجد</h3>
+                            <p>أذكار دخول وخروج المسجد</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/3</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="category-card glass-card" onclick="AzkarSystem.showCategoryDetail('اذكار الاستيقاظ 🌅')">
+                        <div class="category-icon wakeup">
+                            <i class="fas fa-sunrise"></i>
+                        </div>
+                        <div class="category-content">
+                            <h3>الاستيقاظ</h3>
+                            <p>أذكار ما بعد النوم</p>
+                            <div class="category-stats">
+                                <span><i class="fas fa-check"></i> 0/3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- محتوى الأذكار -->
+                <div id="azkar-content" class="azkar-content">
+                    <div class="welcome-azkar">
+                        <i class="fas fa-hand-point-up"></i>
+                        <p>اختر فئة من الأعلى لبدء قراءة الأذكار</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة تفاصيل الأذكار -->
+            <section id="azkar-detail" class="page">
+                <div class="azkar-detail-header">
+                    <button class="back-button" onclick="App.backToAzkarCategories()">
+                        <i class="fas fa-arrow-right"></i>
+                        الرجوع
+                    </button>
+                    <h1 id="azkar-detail-title">أذكار الصباح</h1>
+                </div>
+                
+                <div id="azkar-detail-content" class="azkar-detail-content">
+                    <!-- سيتم ملء الأذكار هنا -->
+                </div>
+            </section>
+
+            <!-- صفحة التسبيح -->
+            <section id="tasbih" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-praying-hands"></i> سبحة إلكترونية</h1>
+                    <p>سبحان الله وبحمده، سبحان الله العظيم</p>
+                </div>
+
+                <div class="tasbih-container">
+                    <!-- إحصائيات -->
+                    <div class="tasbih-stats glass-card">
+                        <div class="stat-item">
+                            <div class="stat-icon today">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">اليوم</span>
+                                <span class="stat-value" id="stat-today">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon week">
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">هذا الأسبوع</span>
+                                <span class="stat-value" id="stat-week">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon month">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">هذا الشهر</span>
+                                <span class="stat-value" id="stat-month">0</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon total">
+                                <i class="fas fa-infinity"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">المجموع</span>
+                                <span class="stat-value" id="stat-total">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- العداد الرئيسي -->
+                    <div class="tasbih-counter glass-card elevated" onclick="App.doTasbih(event)">
+                        <div class="counter-display">
+                            <span class="counter-number" id="tasbih-val">0</span>
+                            <span class="counter-label">تسبيحة</span>
+                        </div>
+                        <div class="counter-progress">
+                            <div class="circle-progress">
+                                <svg viewBox="0 0 36 36">
+                                    <path d="M18 2.0845
+                                      a 15.9155 15.9155 0 0 1 0 31.831
+                                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                                      fill="none"
+                                      stroke="#E0E0E0"
+                                      stroke-width="3"
+                                      stroke-dasharray="100, 100"
+                                    />
+                                    <path d="M18 2.0845
+                                      a 15.9155 15.9155 0 0 1 0 31.831
+                                      a 15.9155 15.9155 0 0 1 0 -31.831"
+                                      fill="none"
+                                      stroke="#4CAF50"
+                                      stroke-width="3"
+                                      stroke-dasharray="0, 100"
+                                      id="progress-circle"
+                                    />
+                                </svg>
+                            </div>
+                            <div class="counter-target">
+                                <span id="tasbih-current">0</span>
+                                <span>/</span>
+                                <span id="tasbih-target">33</span>
+                            </div>
+                        </div>
+                        <div class="counter-hint">
+                            <i class="fas fa-hand-pointer"></i>
+                            اضغط على الدائرة للتسبيح
+                        </div>
+                    </div>
+
+                    <!-- الأهداف -->
+                    <div class="tasbih-targets glass-card">
+                        <h3><i class="fas fa-bullseye"></i> أهداف اليوم</h3>
+                        <div class="targets-list">
+                            <div class="target-item" onclick="App.setTasbihTarget(33)">
+                                <div class="target-info">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>33 تسبيحة</span>
+                                </div>
+                                <div class="target-badge easy">سهل</div>
+                            </div>
+                            <div class="target-item" onclick="App.setTasbihTarget(100)">
+                                <div class="target-info">
+                                    <i class="fas fa-star"></i>
+                                    <span>100 تسبيحة</span>
+                                </div>
+                                <div class="target-badge medium">متوسط</div>
+                            </div>
+                            <div class="target-item" onclick="App.setTasbihTarget(300)">
+                                <div class="target-info">
+                                    <i class="fas fa-crown"></i>
+                                    <span>300 تسبيحة</span>
+                                </div>
+                                <div class="target-badge hard">صعب</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الأزرار -->
+                    <div class="tasbih-controls">
+                        <button class="btn-control reset" onclick="App.resetTasbih()">
+                            <i class="fas fa-redo"></i>
+                            إعادة تعيين
+                        </button>
+                        <button class="btn-control history" onclick="App.showHistory()">
+                            <i class="fas fa-history"></i>
+                            السجل
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة القبلة -->
+            <section id="qibla" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-compass"></i> اتجاه القبلة</h1>
+                    <p>فولّ وجهك شطر المسجد الحرام</p>
+                </div>
+
+                <div class="qibla-container">
+                    <!-- البوصلة -->
+                    <div class="compass-wrapper glass-card elevated">
+                        <div class="compass-circle">
+                            <div class="compass-rose">
+                                <div class="direction n">ش</div>
+                                <div class="direction e">ق</div>
+                                <div class="direction s">ج</div>
+                                <div class="direction w">غ</div>
+                            </div>
+                            <div class="compass-needle">
+                                <div class="needle"></div>
+                                <div class="needle-center"></div>
+                            </div>
+                            <div class="kaaba-icon">
+                                <i class="fas fa-kaaba"></i>
+                            </div>
+                            <div class="compass-arrow" id="qibla-arrow"></div>
+                        </div>
+                        
+                        <div class="compass-info">
+                            <div class="info-item">
+                                <i class="fas fa-location-dot"></i>
+                                <div>
+                                    <span class="label">موقعك</span>
+                                    <span class="value" id="current-location">الجزائر العاصمة</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-degree"></i>
+                                <div>
+                                    <span class="label">اتجاه القبلة</span>
+                                    <span class="value" id="qibla-degree">101°</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-ruler"></i>
+                                <div>
+                                    <span class="label">المسافة</span>
+                                    <span class="value" id="qibla-distance">3,800 كم</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تعليمات -->
+                    <div class="qibla-instructions glass-card">
+                        <h3><i class="fas fa-lightbulb"></i> كيف تجد القبلة؟</h3>
+                        <div class="instructions-list">
+                            <div class="instruction">
+                                <div class="step">1</div>
+                                <p>افرد ذراعيك وأمسك الهاتف بشكل مستقيم</p>
+                            </div>
+                            <div class="instruction">
+                                <div class="step">2</div>
+                                <p>اتبع السهم الأحمر الذي يشير إلى اتجاه الكعبة</p>
+                            </div>
+                            <div class="instruction">
+                                <div class="step">3</div>
+                                <p>استخدم البوصلة في الأماكن المفتوحة للحصول على قراءة أدق</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- صفحة الصلاة -->
+            <section id="prayer" class="page">
+                <div class="page-header">
+                    <h1><i class="fas fa-clock"></i> مواقيت الصلاة</h1>
+                    <p>أقم الصلاة لذكرى</p>
+                </div>
+
+                <!-- بطاقة المدينة -->
+                <div class="city-selector-card glass-card">
+                    <div class="city-info">
+                        <i class="fas fa-location-dot"></i>
+                        <div>
+                            <h3 id="prayer-city">الجزائر العاصمة</h3>
+                            <p id="prayer-date">السبت 9 مارس 2024</p>
+                        </div>
+                    </div>
+                    <button class="btn-change-city" onclick="App.showCitySelector()">
+                        <i class="fas fa-exchange-alt"></i>
+                        تغيير المدينة
+                    </button>
+                </div>
+
+                <!-- بطاقة الوقت الحالي -->
+                <div class="current-time-card glass-card elevated">
+                    <div class="time-display">
+                        <span id="current-time">12:45</span>
+                        <span class="time-period">م</span>
+                    </div>
+                    <div class="time-info">
+                        <i class="fas fa-clock"></i>
+                        <span>الوقت الحالي</span>
+                    </div>
+                </div>
+
+                <!-- بطاقات أوقات الصلاة -->
+                <div class="prayer-times-grid">
+                    <div class="prayer-card fajr" onclick="App.markPrayer('fajr')">
+                        <div class="prayer-card-header">
+                            <i class="fas fa-sunrise"></i>
+                            <h3>الفجر</h3>
+                        </div>
+                        <div class="prayer-card-time" id="fajr-card-time">04:30</div>
+                        <div class="prayer-card-status" id="fajr-card-status">
+                            <i class="fas fa-check-circle"></i>
+                            <span>متبقي</span>
+                        </div>
+                    </div>
+
+                    <div class="prayer-card dhuhr" onclick="App.markPrayer('dhuhr')">
+                        <div class="prayer-card-header">
+                            <i class="fas fa-sun"></i>
+                            <h3>الظهر</h3>
+                        </div>
+                        <div class="prayer-card-time" id="dhuhr-card-time">12:45</div>
+                        <div class="prayer-card-status" id="dhuhr-card-status">
+                            <i class="fas fa-clock"></i>
+                            <span>قادمة</span>
+                        </div>
+                    </div>
+
+                    <div class="prayer-card asr" onclick="App.markPrayer('asr')">
+                        <div class="prayer-card-header">
+                            <i class="fas fa-cloud-sun"></i>
+                            <h3>العصر</h3>
+                        </div>
+                        <div class="prayer-card-time" id="asr-card-time">16:20</div>
+                        <div class="prayer-card-status" id="asr-card-status">
+                            <i class="fas fa-clock"></i>
+                            <span>قادمة</span>
+                        </div>
+                    </div>
+
+                    <div class="prayer-card maghrib" onclick="App.markPrayer('maghrib')">
+                        <div class="prayer-card-header">
+                            <i class="fas fa-sunset"></i>
+                            <h3>المغرب</h3>
+                        </div>
+                        <div class="prayer-card-time" id="maghrib-card-time">18:55</div>
+                        <div class="prayer-card-status" id="maghrib-card-status">
+                            <i class="fas fa-clock"></i>
+                            <span>قادمة</span>
+                        </div>
+                    </div>
+
+                    <div class="prayer-card isha" onclick="App.markPrayer('isha')">
+                        <div class="prayer-card-header">
+                            <i class="fas fa-moon"></i>
+                            <h3>العشاء</h3>
+                        </div>
+                        <div class="prayer-card-time" id="isha-card-time">20:10</div>
+                        <div class="prayer-card-status" id="isha-card-status">
+                            <i class="fas fa-clock"></i>
+                            <span>قادمة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إحصائيات الصلاة -->
+                <div class="prayer-stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="prayer-completed">2</span>
+                            <span class="stat-label">مؤدّاة</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="prayer-remaining">3</span>
+                            <span class="stat-label">متبقية</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value">85%</span>
+                            <span class="stat-label">إنجاز</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- إشعار الصلاة القادمة -->
+                <div class="next-prayer-notice glass-card">
+                    <div class="notice-header">
+                        <i class="fas fa-bell"></i>
+                        <h3>الصلاة القادمة</h3>
+                    </div>
+                    <div class="notice-content">
+                        <div class="next-prayer-info">
+                            <span id="next-prayer-name">الظهر</span>
+                            <span id="next-prayer-countdown">بعد 02:15:30</span>
+                        </div>
+                        <button class="btn-reminder" onclick="App.setPrayerReminder()">
+                            <i class="fas fa-bell"></i>
+                            تذكير
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- التنقل السفلي -->
+        <nav class="bottom-nav glass-nav">
+            <a href="#home" class="nav-item active" onclick="App.switchPage('home', this)">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="#azkar" class="nav-item" onclick="App.switchPage('azkar', this)">
+                <i class="fas fa-book-open"></i>
+                <span>الأذكار</span>
+            </a>
+            <a href="#tasbih" class="nav-item" onclick="App.switchPage('tasbih', this)">
+                <i class="fas fa-praying-hands"></i>
+                <span>التسبيح</span>
+            </a>
+            <a href="#qibla" class="nav-item" onclick="App.switchPage('qibla', this)">
+                <i class="fas fa-compass"></i>
+                <span>القبلة</span>
+            </a>
+            <a href="#prayer" class="nav-item" onclick="App.switchPage('prayer', this)">
+                <i class="fas fa-clock"></i>
+                <span>صلواتي</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- نافذة اختيار المدينة -->
+    <div id="city-modal" class="modal-overlay">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2><i class="fas fa-city"></i> اختر مدينتك</h2>
+                <button class="close-modal" onclick="App.closeCitySelector()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="city-search" placeholder="ابحث عن مدينة..." oninput="App.filterCities(this.value)">
+                </div>
+                <div class="cities-list" id="cities-list">
+                    <!-- سيتم ملء المدن هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- الإشعارات -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <!-- Cordova -->
+    <script src="cordova.js"></script>
+    <script src="main.js"></script>
+    
+<!-- تهيئة Cordova -->
+<!-- تهيئة التطبيق -->
+<script>
+    // إخفاء شاشة البدء بعد 1.5 ثانية
+    setTimeout(function() {
+        const splashScreen = document.getElementById('splash-screen');
+        if (splashScreen) {
+            splashScreen.style.opacity = '0';
+            setTimeout(() => {
+                splashScreen.style.display = 'none';
+                
+                // تهيئة التطبيق بعد إخفاء الشاشة
+                if (typeof App !== 'undefined') {
+                    App.init();
+                }
+                
+                // تحميل الأذكار
+                if (typeof AzkarSystem !== 'undefined') {
+                    AzkarSystem.loadFromJSON();
+                }
+            }, 500);
+        }
+    }, 1500);
+    
+    // تهيئة Cordova إذا كان موجوداً
+    if (typeof cordova !== 'undefined') {
+        document.addEventListener('deviceready', function() {
+            console.log('✅ Cordova ready!');
+        }, false);
+    }
+</script>
+</body>
+</html>
